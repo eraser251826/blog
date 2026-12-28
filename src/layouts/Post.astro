@@ -1,0 +1,5 @@
+---
+import Base from './Base.astro';
+const { title } = Astro.props;
+---
+<Base title={title}><article class="article"><a class="back" href={import.meta.env.BASE_URL}><span class="zh">← 回到笔记</span><span class="en">← Back to notes</span></a><slot /></article></Base>

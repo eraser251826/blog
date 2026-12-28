@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const posts = (await getCollection('posts', ({ data }) => import.meta.env.DEV || !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const base = import.meta.env.BASE_URL;
+const urlFor = (id: string) => `${base}${id.split('/').map(encodeURIComponent).join('/')}/`;
+---
+<Base>
+  <main>
+    <section class="intro">
+      <h1 class="zh">想到哪，写到哪。</h1>
+      <h1 class="en">Notes as they come.</h1>
+    </section>
+    {posts.length > 0 ? (
+      <section>
+        <div class="stream-head"><h2 class="zh">最近写的</h2><h2 class="en">Recent notes</h2></div>
+        <div class="entries" id="entries">
+          {posts.map((post) => <a class="entry" data-lang={post.data.lang} href={urlFor(post.id)}>
+            <div class="date">{post.data.date.toLocaleDateString(post.data.lang === 'zh' ? 'zh-CN' : 'en-US', { year: '2-digit', month: '2-digit', day: '2-digit' })}</div>
+            <div class="entry-main"><h3 class="entry-title">{post.data.title}</h3></div>
+          </a>)}
+        </div>
+      </section>
+    ) : <div class="empty"><p class="zh">还没写呢。</p><p class="en">Nothing here yet.</p></div>}
+  </main>
+  <script>
+    const lang = localStorage.getItem('note-lang') || 'zh';
+    document.querySelectorAll('.entry').forEach((entry) => { (entry as HTMLElement).hidden = entry.getAttribute('data-lang') !== lang; });
+    document.addEventListener('notelanguagechange', (event) => {
+      const selected = (event as CustomEvent<'zh' | 'en'>).detail;
+      document.querySelectorAll('.entry').forEach((entry) => { (entry as HTMLElement).hidden = entry.getAttribute('data-lang') !== selected; });
+    });
+  </script>
+</Base>

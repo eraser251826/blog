@@ -1,0 +1,66 @@
+---
+import '../styles.css';
+const { title } = Astro.props;
+const siteTitle = "Eraser's Blog";
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="zh-CN" data-theme="mint">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7faf7" />
+    <meta name="description" content="一些开发笔记、论文笔记，还有没头没尾的小想法。" />
+    <title>{title ? `${title} · ${siteTitle}` : siteTitle}</title>
+  </head>
+  <body>
+    <div class="toolbar">
+      <div class="toolbar-inner">
+        <div class="theme-switch" aria-label="配色">
+          <button class="active" data-theme-choice="mint"><i></i><span class="zh">薄荷</span><span class="en">Mint</span></button>
+          <button data-theme-choice="blue"><i></i><span class="zh">雾蓝</span><span class="en">Blue</span></button>
+          <button data-theme-choice="cream"><i></i><span class="zh">奶杏</span><span class="en">Cream</span></button>
+        </div>
+        <button class="langs" id="lang">EN / 中</button>
+      </div>
+    </div>
+    <div class="page">
+      <header class="head">
+        <a class="logo" href={base}><span class="logo-mark">✳</span><span class="zh">eraser的个人博客</span><span class="en">eraser's blog</span></a>
+        <small class="zh">想到哪，写到哪。</small><small class="en">notes as they come</small>
+      </header>
+      <slot />
+      <footer class="bottom"><span>© {new Date().getFullYear()} · <span class="zh">慢慢记</span><span class="en">notes, slowly</span></span><span>☁ <span class="zh">先这样吧</span><span class="en">that’s all for now</span></span></footer>
+    </div>
+    <script>
+      document.querySelectorAll('[data-theme-choice]').forEach((element) => {
+        const button = element as HTMLButtonElement;
+        button.addEventListener('click', () => {
+        document.documentElement.dataset.theme = button.dataset.themeChoice!;
+        document.querySelectorAll('[data-theme-choice]').forEach((item) => item.classList.toggle('active', item === button));
+        localStorage.setItem('note-theme', button.dataset.themeChoice!);
+        });
+      });
+      const savedTheme = localStorage.getItem('note-theme');
+      if (savedTheme) { document.documentElement.dataset.theme = savedTheme; document.querySelectorAll('[data-theme-choice]').forEach((item) => item.classList.toggle('active', (item as HTMLElement).dataset.themeChoice === savedTheme)); }
+      document.getElementById('lang')?.addEventListener('click', (event) => {
+        document.body.classList.toggle('english');
+        const english = document.body.classList.contains('english');
+        document.documentElement.lang = english ? 'en' : 'zh-CN';
+        (event.currentTarget as HTMLButtonElement).textContent = english ? '中 / EN' : 'EN / 中';
+        document.dispatchEvent(new CustomEvent('notelanguagechange', { detail: english ? 'en' : 'zh' }));
+        localStorage.setItem('note-lang', english ? 'en' : 'zh');
+      });
+      if (localStorage.getItem('note-lang') === 'en') {
+        document.body.classList.add('english');
+        document.documentElement.lang = 'en';
+        const lang = document.getElementById('lang'); if (lang) lang.textContent = '中 / EN';
+      }
+    </script>
+  </body>
+</html>
+
+
+
+
+

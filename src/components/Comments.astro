@@ -1,0 +1,42 @@
+---
+const repo = import.meta.env.PUBLIC_GISCUS_REPO;
+const repoId = import.meta.env.PUBLIC_GISCUS_REPO_ID;
+const category = import.meta.env.PUBLIC_GISCUS_CATEGORY;
+const categoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
+const enabled = Boolean(repo && repoId && category && categoryId);
+const lang = Astro.props.lang === 'en' ? 'en' : 'zh-CN';
+---
+{enabled && <section class="comments" aria-label={lang === 'en' ? 'Comments' : '评论'}>
+  <h2>{lang === 'en' ? 'Say something' : '留个言'}</h2>
+  <div class="giscus"
+    data-repo={repo}
+    data-repo-id={repoId}
+    data-category={category}
+    data-category-id={categoryId}
+    data-mapping="pathname"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="top"
+    data-theme="light"
+    data-lang={lang}
+    data-loading="lazy"></div>
+</section>}
+<script>
+  const container = document.querySelector<HTMLElement>('.giscus');
+  if (container && !container.querySelector('script')) {
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    for (const key of ['repo', 'repoId', 'category', 'categoryId', 'mapping', 'strict', 'reactionsEnabled', 'emitMetadata', 'inputPosition', 'theme', 'lang', 'loading'] as const) {
+      const value = container.dataset[key];
+      if (value) script.dataset[key] = value;
+    }
+    container.append(script);
+  }
+</script>
+<style>
+  .comments{margin:40px 0 16px;padding-top:24px;border-top:1px solid var(--line)}
+  .comments h2{font:500 20px var(--serif);margin:0 0 18px;color:var(--ink)}
+</style>
